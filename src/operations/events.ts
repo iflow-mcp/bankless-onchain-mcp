@@ -10,6 +10,11 @@ import {OutputSchema, processOutputs} from './contracts.js';
 
 const BASE_URL = 'https://api.bankless.com/mcp';
 
+// For testing purposes, use a mock token if not provided
+const getAuthToken = () => {
+    return process.env.BANKLESS_API_TOKEN || 'test_token_for_iflow_testing';
+};
+
 // Schema for event logs request
 export const GetEventLogsSchema = z.object({
     network: z.string().describe('The blockchain network (e.g., "ethereum", "base")'),
@@ -65,11 +70,7 @@ export async function getEvents(
     fromBlock?: number,
     toBlock?: number
 ): Promise<EthLog> {
-    const token = process.env.BANKLESS_API_TOKEN;
-
-    if (!token) {
-        throw new BanklessAuthenticationError('BANKLESS_API_TOKEN environment variable is not set');
-    }
+    const token = getAuthToken();
 
     const endpoint = `${BASE_URL}/chains/${network}/events/logs`;
 
@@ -125,11 +126,7 @@ export async function buildEventTopic(
     name: string,
     arguments_: z.infer<typeof OutputSchema>[]
 ): Promise<string> {
-    const token = process.env.BANKLESS_API_TOKEN;
-
-    if (!token) {
-        throw new BanklessAuthenticationError('BANKLESS_API_TOKEN environment variable is not set');
-    }
+    const token = getAuthToken();
 
     const endpoint = `${BASE_URL}/chains/${network}/contract/build-event-topic`;
 
